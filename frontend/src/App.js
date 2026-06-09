@@ -2,7 +2,9 @@ import React, { useState, useEffect } from 'react';
 import axios from 'axios';
 import io from 'socket.io-client';
 
-const socket = io('http://localhost:3001');
+const API_URL = process.env.REACT_APP_API_URL || 'http://localhost:3001';
+const api = axios.create({ baseURL: `${API_URL}/api` });
+const socket = io(API_URL);
 
 function App() {
   const [vehiculos, setVehiculos] = useState([]);
@@ -40,7 +42,7 @@ function App() {
 
   const cargarVehiculos = async () => {
     try {
-      const response = await axios.get('/api/vehiculos');
+      const response = await api.get('/vehiculos');
       setVehiculos(response.data);
     } catch (error) {
       console.error('Error al cargar vehículos:', error);
@@ -50,21 +52,15 @@ function App() {
   const handleSubmitVehiculo = async (e) => {
     e.preventDefault();
     try {
-      await axios.post('/api/vehiculos', {
-        ...nuevoVehiculo,
+      await api.post('/vehiculos', {
+        marca: nuevoVehiculo.marca,
+        modelo: nuevoVehiculo.modelo,
         anio: parseInt(nuevoVehiculo.anio),
         kilometraje: parseInt(nuevoVehiculo.kilometraje),
+        tipoCombustible: nuevoVehiculo.tipoCombustible,
+        transmision: nuevoVehiculo.transmision,
+        color: nuevoVehiculo.color,
         precio: parseFloat(nuevoVehiculo.precio)
-      });
-      setNuevoVehiculo({
-        marca: '',
-        modelo: '',
-        anio: '',
-        kilometraje: '',
-        tipoCombustible: 'Gasolina',
-        transmision: 'Automatico',
-        color: '',
-        precio: ''
       });
     } catch (error) {
       console.error('Error al crear vehículo:', error);
@@ -74,7 +70,7 @@ function App() {
   const handlePrediccion = async (e) => {
     e.preventDefault();
     try {
-      const response = await axios.post('/api/vehiculos/predecir', {
+      const response = await api.post('/vehiculos/predecir', {
         ...prediccion,
         anio: parseInt(prediccion.anio),
         kilometraje: parseInt(prediccion.kilometraje)
