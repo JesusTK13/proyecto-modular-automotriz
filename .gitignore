@@ -1,0 +1,14 @@
+node_modules/
+.env
+__pycache__/
+*.pyc
+*.pyo
+*.pyd
+.Python
+*.so
+*.egg
+*.egg-info/
+dist/
+build/
+.ml/modelo_precios.pkl
+.DS_Store
